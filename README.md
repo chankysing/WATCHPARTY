@@ -16,6 +16,17 @@ WatchParty is a web-based project designed to make watching videos together more
 - Real-time synchronization (if supported by the app).
 - Firebase-powered web application.
 - 
+- ## 📸 Screenshots
+
+### WatchParty Homepage
+![WatchParty Homepage](Screenshot%202026-12-29%20at%201.10.14%20PM.png)
+
+### Watch Together Interface
+![Watch Together Interface](Screenshot%202026-12-29%20at%201.10.22%20PM.png)
+
+### Additional Interface
+![WatchParty Interface](Screenshot%202026-12-29%20at%201.12.40%20PM.png)
+- 
 ## 🚀 Project
 
 - Project Name: WatchParty
