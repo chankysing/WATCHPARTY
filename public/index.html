@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Watch Together</title>
+<style>
+:root{--panel:#ffffff12;--accent:#ffc94d;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1200px;padding:16px 16px 110px;color:#fff;font:16px system-ui,sans-serif;background:radial-gradient(circle at 10% 0,#5b2a86,transparent 45%),radial-gradient(circle at 90% 10%,#a8325e,transparent 40%),#130f22;background-attachment:fixed}
+h1{margin:8px 0 0;font-size:clamp(2rem,6vw,3.2rem);text-align:center;background:linear-gradient(90deg,#ffc94d,#ff6b9a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{text-align:center;opacity:.8;margin:0 0 16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;padding:10px;background:var(--panel);border-radius:16px;justify-content:center;align-items:center}
+button,input{font:inherit;padding:10px 16px;border-radius:99px;border:1px solid #ffffff30;background:#ffffff14;color:#fff}
+button{background:linear-gradient(90deg,#ffc94d,#ff8a7a);color:#1d1230;font-weight:700;cursor:pointer;border:0}
+button:disabled{opacity:.35;cursor:default}
+[hidden]{display:none!important}
+#leave{background:#e5484d;color:#fff}
+main{display:grid;grid-template-columns:3fr 1fr;gap:12px}
+video{width:100%;background:#000;border-radius:16px;box-shadow:0 8px 30px #0008}
+#movie,iframe#yt{width:100%;aspect-ratio:16/9;border:0;border-radius:16px}
+#cams{display:flex;flex-direction:column;gap:8px}
+#status{color:var(--accent);min-height:1.4em;text-align:center}
+#mic{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:9;padding:18px 24px;box-shadow:0 6px 24px #000a;touch-action:none;user-select:none;-webkit-user-select:none}
+@media(max-width:700px){main{grid-template-columns:1fr}#cams{flex-direction:row}#cams>*{width:50%}}
+#friendBox{position:relative}
+#friendBox video{display:block;min-height:120px}
+#friendBox #mic{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);white-space:nowrap;padding:8px 12px;font-size:.85rem}
+#full{margin-top:8px}
+main:fullscreen{display:block;background:#000}
+main:fullscreen #movie,main:fullscreen iframe#yt{height:100vh;aspect-ratio:auto;border-radius:0}
+main:fullscreen #cams{position:fixed;top:16px;right:16px;width:240px;z-index:9}
+main:fullscreen #cams>*{width:100%}
+main:fullscreen #me{display:none}
+main:fullscreen #full{position:fixed;top:16px;left:16px;opacity:.6}
+#friendBox #mic{width:36px;height:36px;padding:0;border-radius:50%;font-size:1rem;left:auto;right:6px;bottom:6px;transform:none;opacity:.75}
+html{scroll-behavior:smooth}
+body{line-height:1.5}
+.bar,section{border:1px solid #ffffff1f;background:#ffffff0d;backdrop-filter:blur(14px);box-shadow:0 10px 30px #0004;border-radius:20px}
+section{padding:12px;margin-top:14px}
+section .bar{border:0;background:none;box-shadow:none;padding:0;margin:0}
+#log{background:#0004!important;border-radius:14px!important;margin-top:0!important}
+#log div{width:fit-content;max-width:90%;margin:4px 0;padding:6px 12px;border-radius:14px;background:#ffffff1a;overflow-wrap:anywhere;animation:in .25s ease}
+button,input,video{transition:transform .18s ease,box-shadow .18s ease,filter .18s ease,opacity .18s ease,border-color .18s ease}
+button:not(:disabled):hover{filter:brightness(1.1);box-shadow:0 8px 20px #ff6b9a55}
+button:not(#mic):not(:disabled):hover{transform:translateY(-2px)}
+button:not(#mic):active{transform:scale(.96)}
+button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+input:focus{border-color:var(--accent)}
+input[type=file]{max-width:100%;font-size:.85rem}
+input[type=file]::file-selector-button{border:0;border-radius:99px;padding:6px 14px;margin-right:8px;background:#fff;color:#1d1230;font-weight:600;cursor:pointer}
+video{border:1px solid #ffffff1f}
+main{margin-top:14px}
+h1{letter-spacing:-.02em;animation:in .6s ease}
+.tag,.bar{animation:in .5s ease both}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* cinema theme */
+:root{--accent:#ffd166;--panel:#2a0b14}
+body{background:radial-gradient(ellipse at 50% -10%,#ffd16640,transparent 45%),repeating-linear-gradient(90deg,#3a0814 0 34px,#5a0d20 52px,#2a050f 74px);background-attachment:fixed;font-family:"Trebuchet MS",system-ui,sans-serif}
+h1{font-family:Georgia,serif;text-transform:uppercase;letter-spacing:.08em;font-size:clamp(1.7rem,5.5vw,3rem);background:none;color:var(--accent);text-shadow:0 0 8px #ffb300,0 0 28px #ff7a00;border:6px dotted var(--accent);border-radius:18px;padding:12px;margin:6px auto 10px;max-width:720px;animation:glow 2.4s ease-in-out infinite alternate}
+.tag{font-style:italic;color:#ffe9b8}
+.bar,section{background:#17070bd9;border:2px dashed #ffd16666;border-radius:14px}
+section .bar{border:0}
+button{background:linear-gradient(180deg,#ffe29a,#ffb627);color:#3a0814}
+#leave{background:#e5484d;color:#fff}
+#movie,iframe#yt{border:6px solid #0b0305;box-shadow:0 0 0 2px var(--accent),0 0 45px #ffd16640}
+.toast{position:fixed;top:16px;left:0;right:0;margin:auto;z-index:99;width:max-content;max-width:90%;overflow-wrap:anywhere;padding:12px 18px;border-radius:14px;background:#fff;color:#3a0814;font-weight:700;box-shadow:0 10px 30px #0008;cursor:pointer;animation:in .25s ease}
+@keyframes glow{to{text-shadow:0 0 14px #ffc400,0 0 42px #ff7a00}}
+/* popcorn party theme */
+:root{--ink:#1b1035;color-scheme:light}
+body{color:var(--ink);background:radial-gradient(#1b103522 2px,transparent 3px) 0 0/28px 28px,linear-gradient(135deg,#ffe66d,#ff9ecb 45%,#8ee3ff);background-attachment:fixed;font-family:"Comic Sans MS","Chalkboard SE","Trebuchet MS",sans-serif}
+h1{font-family:inherit;color:#fff;border:4px solid var(--ink);background:#ff4f8b;box-shadow:8px 8px 0 var(--ink);text-shadow:3px 3px 0 var(--ink);width:fit-content;rotate:-2deg;padding:6px 24px;animation:none}
+.tag{color:var(--ink);font-weight:700;margin-top:14px}
+#status{color:var(--ink);font-weight:700}
+.bar,section{background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);backdrop-filter:none;margin-bottom:18px}
+.bar[data-title]::before{content:attr(data-title);width:100%;text-align:center;font-weight:700}
+section .bar{border:0;box-shadow:none;margin:0}
+button,input{border:3px solid var(--ink);color:var(--ink)}
+input{background:#fff}
+button{background:#ffe66d;box-shadow:3px 3px 0 var(--ink)}
+.bar button:nth-of-type(2n){background:#8ee3ff}
+#join,#send{background:#b8f35a}
+button:not(:disabled):hover{box-shadow:5px 5px 0 var(--ink);rotate:-2deg}
+#leave{background:#ff5d5d}
+#log{background:#f3efff!important}
+#log div{background:#fff;border:2px solid var(--ink)}
+#movie,iframe#yt{border:4px solid var(--ink);box-shadow:8px 8px 0 var(--ink)}
+video{border:3px solid var(--ink)}
+#react{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 4px}
+#react button{font-size:1.5rem;padding:4px 10px;background:#fff;border-radius:50%}
+.fly{position:fixed;bottom:-50px;z-index:98;font-size:2.4rem;pointer-events:none;animation:up 2.8s ease-out both}
+.fly.fall{bottom:auto;top:-50px;animation:down 2.6s linear both}
+@keyframes up{to{transform:translateY(-85vh) rotate(25deg);opacity:0}}
+@keyframes down{to{transform:translateY(105vh) rotate(360deg)}}
+main:fullscreen #react{position:fixed;left:0;right:0;bottom:70px;opacity:.7}
+@media(prefers-reduced-motion:reduce){.fly{display:none}}
+/* full screen and phones */
+#emo{display:none}
+main.theater{position:fixed;inset:0;z-index:50;margin:0;display:block;background:#000}
+:is(main:fullscreen,main.theater) #movie,:is(main:fullscreen,main.theater) iframe#yt{width:100%;height:100vh;height:100dvh;aspect-ratio:auto;object-fit:contain;border:0;box-shadow:none;border-radius:0}
+:is(main:fullscreen,main.theater) #cams{position:fixed;top:8px;right:8px;width:clamp(90px,18vw,220px);display:block;z-index:60}
+:is(main:fullscreen,main.theater) #cams>*{width:100%}
+:is(main:fullscreen,main.theater) #me{display:none}
+:is(main:fullscreen,main.theater) #friendBox video{min-height:0;box-shadow:none;border-width:1px}
+:is(main:fullscreen,main.theater) #full{position:fixed;top:8px;left:8px;margin:0;z-index:60;opacity:.45;box-shadow:none;padding:6px 12px}
+:is(main:fullscreen,main.theater) #react{position:fixed;left:8px;right:auto;bottom:80px;margin:0;gap:4px;z-index:60;max-width:92vw;opacity:1}
+:is(main:fullscreen,main.theater) #react button{display:none;font-size:1.2rem;padding:2px 7px;box-shadow:none;border-width:1px;background:#fffc}
+:is(main:fullscreen,main.theater) #react #emo{display:block;opacity:.45}
+:is(main:fullscreen,main.theater) #react.open button{display:block}
+.fly.edge{font-size:1.4rem;bottom:18vh;animation:rise 1.8s ease-out both}
+@keyframes rise{from{opacity:.7}to{transform:translateY(-30vh);opacity:0}}
+@media(max-width:700px),(max-height:500px){
+body{padding:10px 10px 30px}
+h1{font-size:1.5rem;box-shadow:4px 4px 0 var(--ink);padding:6px 14px}
+.bar,section{box-shadow:3px 3px 0 var(--ink);padding:8px;margin-bottom:12px}
+.bar input:not([type=file]),.bar label{width:100%;min-width:0}
+input{font-size:16px}
+button{padding:10px 12px}
+.fly{font-size:1.8rem}
+.toast{font-size:.85rem;padding:8px 12px}
+}
+.reply{position:fixed;left:0;right:0;top:8px;margin:auto;z-index:100;display:flex;gap:6px;width:min(420px,94vw)}
+.reply input{flex:1;min-width:0;font-size:16px;background:#fff;color:#1b1035}
+.reply button{padding:6px 12px;box-shadow:none}
+#quick{display:none}
+:is(main:fullscreen,main.theater) #react #quick{display:block;opacity:.45}
+.toast{animation:note 4s ease both}
+:is(main:fullscreen,main.theater) .toast,:is(main:fullscreen,main.theater)~.toast{left:8px;right:auto;top:52px;margin:0;max-width:min(260px,60vw);max-height:3.2em;overflow:hidden;font-size:.8rem;padding:6px 10px;opacity:.8;box-shadow:none}
+@keyframes note{0%{opacity:0}8%,80%{opacity:.92}100%{opacity:0;visibility:hidden}}
+</style>
+</head>
+<body>
+<h1>🍿 Watch Together</h1>
+<p class="tag">Different cities, same movie night.</p>
+<div class="bar" data-title="🎟️ Get your tickets">
+  <button id="create">Create room</button>
+  <input id="code" placeholder="Friend’s room code" aria-label="Room code">
+  <button id="join">Join room</button>
+</div>
+<div class="bar" data-title="🎛️ Controls">
+  <button id="share" disabled>Share movie</button>
+  <button id="flip" disabled>🔄 Flip camera</button>
+  <button id="leave" hidden>Leave room</button>
+  <button id="sound" hidden>🔊 Tap for sound</button>
+  <button id="cam" disabled>Turn camera off</button>
+</div>
+<div class="bar" data-title="⏱️ Watch together">
+  <button id="count" disabled>Start 3-2-1 countdown</button>
+  <button id="pip" disabled>Float video + talk button</button>
+</div>
+<p>For Netflix or Prime Video: each of you opens the same title in a new tab from your own account. Float your friend’s video, then use the countdown and press play together.</p>
+<div class="bar" data-title="📺 YouTube or your own copy">
+  <input id="link" placeholder="YouTube link" aria-label="YouTube link">
+  <button id="load" disabled>Watch in sync</button>
+  <label>Or choose your copy of a video file: <input type="file" id="file" accept="video/*"></label>
+</div>
+<div class="bar" data-title="🎬 Play from your computer">
+  <label>🎬 Stream my file to friend: <input type="file" id="stream" accept="video/*" disabled></label>
+  <button id="both" hidden>⏯ Play / pause for both</button>
+</div>
+<p id="status" role="status">One person creates a room; the other enters the code to join.</p>
+<main>
+  <div><div id="yt"></div><video id="movie" autoplay playsinline controls controlsList="nofullscreen"></video><div id="react" aria-label="Send a reaction"><button id="emo" aria-label="Show reactions">😊</button><button id="quick" aria-label="Write a message">💬</button><button data-e="😂">😂</button><button data-e="😍">😍</button><button data-e="😱">😱</button><button data-e="😭">😭</button><button data-e="👏">👏</button><button data-e="🍿">🍿</button></div><button id="full">⛶ Full screen with talk button</button></div>
+  <div id="cams">
+    <div id="friendBox"><video id="them" autoplay playsinline muted></video><button id="mic" disabled aria-label="Hold to talk" title="Hold to talk (Space)">🎙</button></div>
+    <audio id="voice" autoplay></audio>
+    <video id="me" autoplay playsinline muted></video>
+  </div>
+</main>
+<section>
+  <div id="log" aria-live="polite" style="height:160px;overflow-y:auto;background:var(--panel);border-radius:8px;padding:8px;margin:12px 0 8px"></div>
+  <div class="bar"><input id="msg" placeholder="Type a message" aria-label="Chat message" style="flex:1"><button id="send" disabled>Send</button></div>
+</section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script>
+const $ = id => document.getElementById(id) || window.documentPictureInPicture?.window?.document.getElementById(id);
+let camCall, facing = 'user';
+let peer, conn, camStream, screenStream, screenCall, friend;
+const say = t => $('status').textContent = t;
+
+async function start(id) {
+  $('create').disabled = $('join').disabled = true;
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280}, height:{ideal:720}, frameRate:{ideal:30}}, audio:{echoCancellation:true, noiseSuppression:true}});
+  } catch (e) {
+    say('Camera or microphone unavailable. Allow access in your browser, then reload the page.');
+    throw e;
+  }
+  $('me').srcObject = camStream;
+  camStream.getAudioTracks()[0].enabled = false;
+  $('mic').disabled = $('cam').disabled = $('flip').disabled = false;
+  $('leave').hidden = false;
+  peer = id ? new Peer(id) : new Peer();
+  peer.on('call', onCall);
+  peer.on('connection', c => {
+    if (conn && conn.open) return c.close();
+    friend = c.peer; setConn(c);
+  });
+  peer.on('error', e => say('Connection problem (' + e.type + '). Check the code and reload the page.'));
+  return new Promise(r => peer.on('open', r));
+}
+
+function setConn(c) {
+  conn = c;
+  c.on('open', () => { say('Your friend is connected.'); party(); $('share').disabled = !navigator.mediaDevices.getDisplayMedia; $('count').disabled = $('load').disabled = $('send').disabled = $('stream').disabled = false; $('pip').disabled = !(window.documentPictureInPicture || document.pictureInPictureEnabled); });
+  c.on('data', d => { if (d === 'stop') $('movie').srcObject = null; if (d === 'count') countdown(); if (d.type === 'yt') loadYT(d.id); if (d.type === 'ytState') applyYT(d); if (d.type === 'file') applyFile(d); if (d.type === 'bye') { $('them').srcObject = $('voice').srcObject = $('movie').srcObject = null; say('Your friend left the room.'); } if (d.type === 'hosting') $('both').hidden = !d.on; if (d.type === 'toggle' && streaming) togglePlay(); if (d.type === 'react') for (let i = 0; i < 5; i++) fly(d.e); if (d.type === 'chat') { addChat('Friend', d.text); notify(d.text); } if (d.type === 'talk') say(d.on ? '🔴 Your friend is talking…' : ''); });
+  c.on('close', () => { say('Your friend has left. To reconnect, both of you should reload the page.'); $('share').disabled = $('count').disabled = $('pip').disabled = $('load').disabled = $('send').disabled = $('stream').disabled = true; });
+}
+
+function onCall(call) {
+  if (call.peer !== friend) return call.close();
+  if (call.metadata === 'screen') {
+    call.answer(undefined, {sdpTransform:hq});
+    call.on('stream', s => { const v = $('movie'); v.hidden = false; v.autoplay = true; if ($('yt')) $('yt').hidden = true; if (v.srcObject === s) return; v.srcObject = s; v.muted = false; v.play().catch(e => { if (e.name === 'NotAllowedError') $('sound').hidden = false; }); });
+  } else {
+    call.answer(camStream, {sdpTransform:hq});
+    tune(call, 2500000); camCall = call;
+    call.on('stream', showFriend);
+  }
+}
+
+$('create').onclick = async () => {
+  const code = Math.random().toString(36).slice(2, 8);
+  await start('saath-' + code);
+  say('Your room code is ' + code + '. Send it to your friend.');
+};
+
+$('join').onclick = async () => {
+  const code = $('code').value.trim().toLowerCase();
+  if (!code) return say('Enter the room code first.');
+  await start();
+  friend = 'saath-' + code;
+  say('Connecting…');
+  setConn(peer.connect(friend));
+  conn.on('open', () => {
+    const call = peer.call(friend, camStream, {sdpTransform:hq});
+    camCall = call; call.on('stream', showFriend);
+    tune(call, 2500000);
+  });
+};
+
+function stopShare() {
+  if (!screenStream) return;
+  screenStream.getTracks().forEach(t => t.stop());
+  screenCall.close(); screenStream = null;
+  $('movie').srcObject = null; $('movie').muted = false;
+  if (conn.open) conn.send('stop');
+  $('share').textContent = 'Share movie';
+}
+
+$('share').onclick = async () => {
+  if (screenStream) return stopShare();
+  try {
+    screenStream = await navigator.mediaDevices.getDisplayMedia({systemAudio:'include', video:{width:{ideal:1920}, height:{ideal:1080}, frameRate:{ideal:30}}, audio:{channelCount:2, suppressLocalAudioPlayback:false, echoCancellation:false, noiseSuppression:false, autoGainControl:false}});
+  } catch (e) { return say('Screen sharing was cancelled.'); }
+  if (!screenStream.getAudioTracks().length) {
+    screenStream.getTracks().forEach(t => t.stop()); screenStream = null;
+    return say('No movie audio was captured, so nothing was shared. Choose a Chrome TAB and turn on “Share tab audio”.');
+  }
+  screenStream.getVideoTracks()[0].contentHint = 'motion';
+  screenCall = peer.call(friend, screenStream, {metadata:'screen', sdpTransform:hq});
+  tune(screenCall, 8000000);
+  $('movie').muted = true; $('movie').hidden = false; $('movie').autoplay = true; if ($('yt')) $('yt').hidden = true;
+  $('movie').srcObject = screenStream;
+  screenStream.getVideoTracks()[0].onended = stopShare;
+  $('share').textContent = 'Stop sharing';
+};
+
+function countdown() {
+  [3, 2, 1, 0].forEach(n => setTimeout(() => {
+    say(n ? 'Press play in ' + n : 'Press play now!');
+    const a = new AudioContext(), o = a.createOscillator();
+    o.frequency.value = n ? 440 : 880; o.connect(a.destination);
+    o.start(); o.stop(a.currentTime + 0.15); o.onended = () => a.close();
+  }, (3 - n) * 1000));
+}
+$('count').onclick = () => { conn.send('count'); countdown(); };
+$('pip').onclick = async () => {
+  if (!window.documentPictureInPicture) return $('them').requestPictureInPicture().catch(() => say('Your friend’s video is not ready yet.'));
+  if (documentPictureInPicture.window) return;
+  const box = $('friendBox'), home = box.parentNode;
+  const w = await documentPictureInPicture.requestWindow({width:360, height:300});
+  w.document.head.append(document.querySelector('style').cloneNode(true));
+  w.document.body.style.padding = '8px';
+  w.document.body.append(box); $('them').play();
+  keys(w.document);
+  w.addEventListener('pagehide', () => { talk(false); home.prepend(box); $('them').play(); });
+};
+function showFriend(stream) {
+  $('them').srcObject = stream; $('voice').srcObject = stream;
+  $('voice').play().catch(e => { if (e.name === 'NotAllowedError') $('sound').hidden = false; });
+}
+let player, ready = false, ytWant = true, fileWant = {paused:true, t:0};
+const api = new Promise(r => window.onYouTubeIframeAPIReady = r);
+document.head.append(Object.assign(document.createElement('script'), {src:'https://www.youtube.com/iframe_api'}));
+const send = m => { if (conn && conn.open) conn.send(m); };
+
+async function loadYT(id) {
+  await api;
+  $('movie').pause(); $('movie').hidden = true;
+  ytWant = true;
+  if (player) { $('yt').hidden = false; if (ready) player.cueVideoById(id); return; }
+  player = new YT.Player('yt', {videoId:id, playerVars:{fs:0}, events:{
+    onReady: () => ready = true,
+    onStateChange: e => {
+      if (e.data !== 1 && e.data !== 2) return;
+      const paused = e.data === 2;
+      if (paused === ytWant) return;
+      ytWant = paused;
+      send({type:'ytState', paused, t:player.getCurrentTime()});
+    }
+  }});
+}
+function applyYT(d) {
+  if (!ready) return;
+  ytWant = d.paused;
+  if (Math.abs(player.getCurrentTime() - d.t) > 1) player.seekTo(d.t, true);
+  d.paused ? player.pauseVideo() : player.playVideo();
+}
+$('load').onclick = () => {
+  const m = $('link').value.match(/(?:v=|youtu\.be\/|shorts\/|live\/|embed\/)([\w-]{11})/);
+  if (!m) return say('Paste a valid YouTube link.');
+  loadYT(m[1]); send({type:'yt', id:m[1]});
+};
+
+function applyFile(d) {
+  const v = $('movie');
+  if (v.srcObject || !v.src) return say('Choose your copy of the video file to stay in sync.');
+  fileWant = d;
+  if (Math.abs(v.currentTime - d.t) > 0.5) v.currentTime = d.t;
+  d.paused ? v.pause() : v.play().catch(() => say('Click play once to start the video.'));
+}
+['play', 'pause', 'seeked'].forEach(name => $('movie').addEventListener(name, () => {
+  const v = $('movie');
+  if (streaming || v.srcObject || !v.src) return;
+  if (v.paused === fileWant.paused && (name !== 'seeked' || Math.abs(v.currentTime - fileWant.t) < 1)) return;
+  fileWant = {type:'file', paused:v.paused, t:v.currentTime};
+  send(fileWant);
+}));
+$('file').onchange = e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  if (player && ready) player.pauseVideo();
+  if ($('yt')) $('yt').hidden = true;
+  const v = $('movie');
+  v.hidden = false; v.autoplay = false; fileWant = {paused:true, t:0};
+  v.src = URL.createObjectURL(f);
+};
+const hq = sdp => sdp.replace('useinbandfec=1', 'useinbandfec=1;stereo=1;sprop-stereo=1;maxaveragebitrate=192000');
+function tune(call, bitrate) {
+  const pc = call.peerConnection;
+  const apply = () => {
+    if (pc.connectionState !== 'connected') return;
+    pc.getSenders().forEach(x => {
+      if (!x.track || x.track.kind !== 'video') return;
+      const p = x.getParameters();
+      if (!p.encodings || !p.encodings.length) return;
+      p.encodings[0].maxBitrate = bitrate;
+      x.setParameters(p).catch(() => {});
+    });
+  };
+  pc.addEventListener('connectionstatechange', apply);
+  apply();
+}
+let talking = false;
+function talk(on) {
+  if (!camStream || talking === on) return;
+  talking = on;
+  camStream.getAudioTracks()[0].enabled = on;
+  $('mic').textContent = on ? '🔴' : '🎙';
+  send({type:'talk', on});
+}
+$('mic').onpointerdown = e => { $('mic').setPointerCapture(e.pointerId); talk(true); };
+$('mic').onpointerup = $('mic').onpointercancel = () => talk(false);
+$('mic').oncontextmenu = e => e.preventDefault();
+function keys(doc) {
+  ['keydown', 'keyup'].forEach(n => doc.addEventListener(n, e => {
+    if (e.code !== 'Space' || e.target.matches('input') || !camStream) return;
+    e.preventDefault(); talk(n === 'keydown');
+  }));
+}
+keys(document);
+window.addEventListener('blur', () => { if (!window.documentPictureInPicture?.window) talk(false); });
+function addChat(who, text) {
+  const line = document.createElement('div');
+  line.textContent = who + ': ' + text;
+  $('log').append(line); $('log').scrollTop = $('log').scrollHeight;
+}
+function fly(e, fall) {
+  const full = document.fullscreenElement || document.querySelector('main.theater');
+  if (full && fall) return;
+  const host = document.fullscreenElement || document.body, n = document.createElement('span');
+  n.className = fall ? 'fly fall' : 'fly'; n.textContent = e;
+  if (full) { if (host.querySelectorAll('.fly').length >= 3) return; n.classList.add('edge'); n.style.right = 6 + Math.random() * 30 + 'px'; }
+  else n.style.left = Math.random() * 85 + 'vw'; n.style.animationDelay = Math.random() * (fall ? 1 : .15) + 's';
+  host.append(n); setTimeout(() => n.remove(), 3800);
+}
+function party() { for (let i = 0; i < 40; i++) fly(['🎉', '🍿', '✨', '🎈'][i % 4], true); }
+$('react').onclick = ev => {
+  if (ev.target.id === 'quick') return openReply(document.fullscreenElement || document.body);
+  if (ev.target.id === 'emo') return $('react').classList.toggle('open');
+  $('react').classList.remove('open');
+  const e = ev.target.dataset.e;
+  if (!e) return;
+  for (let i = 0; i < 5; i++) fly(e);
+  send({type:'react', e});
+  ev.target.blur();
+};
+let unread = 0;
+const pageTitle = document.title;
+function notify(text) {
+  const host = window.documentPictureInPicture?.window?.document.body || document.fullscreenElement || document.body;
+  const note = host.ownerDocument.createElement('div');
+  note.className = 'toast'; note.setAttribute('role', 'status');
+  note.textContent = '💬 Friend: ' + text + '  ↩ Tap to reply';
+  note.onclick = () => { note.remove(); openReply(host); };
+  host.append(note); setTimeout(() => note.remove(), 4000);
+  const a = new AudioContext(), o = a.createOscillator(), g = a.createGain();
+  g.gain.value = 0.15; o.frequency.value = 660; o.connect(g); g.connect(a.destination);
+  o.start(); o.stop(a.currentTime + 0.18); o.onended = () => a.close();
+  if (document.hidden || !document.hasFocus()) {
+    document.title = '(' + (++unread) + ') New message';
+    if (window.Notification && Notification.permission === 'granted') {
+      try { const n = new Notification('New chat message', {body:text, tag:'chat', renotify:true}); n.onclick = () => { window.focus(); n.close(); }; } catch (e) {}
+    }
+  }
+}
+window.addEventListener('focus', () => { unread = 0; document.title = pageTitle; });
+['create', 'join'].forEach(id => $(id).addEventListener('click', () => {
+  if (window.Notification && Notification.permission === 'default') Notification.requestPermission();
+}));
+function openReply(host) {
+  const doc = host.ownerDocument;
+  let box = host.querySelector('.reply');
+  if (box) return box.querySelector('input').focus();
+  box = doc.createElement('div'); box.className = 'reply';
+  const input = doc.createElement('input'), go = doc.createElement('button'), close = doc.createElement('button');
+  input.placeholder = 'Type your reply'; input.setAttribute('aria-label', 'Reply');
+  go.textContent = '➤'; go.setAttribute('aria-label', 'Send');
+  close.textContent = '✕'; close.setAttribute('aria-label', 'Close');
+  const submit = () => {
+    const text = input.value.trim();
+    if (!text || !conn || !conn.open) return;
+    send({type:'chat', text}); addChat('You', text); box.remove();
+  };
+  go.onclick = submit; close.onclick = () => box.remove();
+  input.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) submit(); };
+  box.append(input, go, close); host.append(box); input.focus();
+  let idle;
+  const wait = () => { clearTimeout(idle); idle = setTimeout(() => { if (!input.value) box.remove(); }, 8000); };
+  input.addEventListener('input', wait); wait();
+}
+function sendChat() {
+  const text = $('msg').value.trim();
+  if (!text || !conn || !conn.open) return;
+  send({type:'chat', text}); addChat('You', text); $('msg').value = '';
+}
+$('send').onclick = sendChat;
+$('msg').onkeydown = e => { if (e.key === 'Enter') sendChat(); };
+$('sound').onclick = () => { $('movie').muted = false; $('movie').play().catch(() => {}); $('voice').play().catch(() => {}); $('sound').hidden = true; };
+$('flip').onclick = async () => {
+  const old = camStream.getVideoTracks()[0], on = old.enabled, id = old.getSettings().deviceId;
+  const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+  if (cams.length < 2) return say('Only one camera was found on this device.');
+  old.stop();
+  const get = video => navigator.mediaDevices.getUserMedia({video});
+  facing = facing === 'user' ? 'environment' : 'user';
+  let fresh;
+  try { fresh = await get({facingMode:{exact:facing}}); }
+  catch (e) {
+    const i = cams.findIndex(c => c.deviceId === id);
+    fresh = await get({deviceId:{exact:cams[(i + 1) % cams.length].deviceId}}).catch(() => get(true));
+  }
+  const t = fresh.getVideoTracks()[0]; t.enabled = on;
+  camStream.removeTrack(old); camStream.addTrack(t);
+  $('me').srcObject = camStream;
+  const sender = camCall?.peerConnection?.getSenders().find(x => x.track?.kind === 'video');
+  if (sender) await sender.replaceTrack(t);
+};
+let streaming = false, fileCall;
+function togglePlay() { const v = $('movie'); v.paused ? v.play() : v.pause(); }
+function stopStream() {
+  if (!streaming) return;
+  streaming = false; fileCall?.close(); fileCall = null;
+  $('movie').pause(); $('both').hidden = true;
+  send({type:'hosting', on:false}); send('stop');
+}
+$('stream').onchange = e => {
+  const f = e.target.files[0], v = $('movie');
+  if (!f) return;
+  if (!v.captureStream) return say('This browser cannot stream a file. Use Chrome or Edge on a computer.');
+  stopShare(); stopStream();
+  if (player && ready) player.pauseVideo();
+  if ($('yt')) $('yt').hidden = true;
+  streaming = true;
+  v.hidden = false; v.autoplay = false; v.muted = false; v.srcObject = null;
+  v.src = URL.createObjectURL(f);
+  v.onplaying = () => {
+    if (!streaming || fileCall) return;
+    fileCall = peer.call(friend, v.captureStream(), {metadata:'screen', sdpTransform:hq});
+    tune(fileCall, 8000000);
+    send({type:'hosting', on:true}); $('both').hidden = false;
+  };
+  v.onerror = () => say('This file cannot be played. Convert it to MP4 and try again.');
+  say('File loaded. Press play to start streaming.');
+};
+$('both').onclick = () => streaming ? togglePlay() : send({type:'toggle'});
+['share', 'load', 'file'].forEach(id => $(id).addEventListener(id === 'file' ? 'change' : 'click', stopStream, true));
+const fullLabel = () => $('full').textContent = document.fullscreenElement || document.querySelector('main.theater') ? '✕' : '⛶ Full screen with talk button';
+$('full').onclick = async () => {
+  const main = document.querySelector('main');
+  $('react').classList.remove('open');
+  if (document.fullscreenElement) return document.exitFullscreen();
+  if (main.classList.contains('theater')) main.classList.remove('theater');
+  else {
+    try { await main.requestFullscreen(); screen.orientation?.lock?.('landscape').catch(() => {}); }
+    catch (e) { main.classList.add('theater'); }
+  }
+  fullLabel();
+};
+document.addEventListener('fullscreenchange', fullLabel);
+$('leave').onclick = () => {
+  send({type:'bye'});
+  setTimeout(() => { stopShare(); peer?.destroy(); camStream?.getTracks().forEach(t => t.stop()); location.reload(); }, 300);
+};
+$('cam').onclick = () => {
+  const t = camStream.getVideoTracks()[0];
+  t.enabled = !t.enabled;
+  $('cam').textContent = t.enabled ? 'Turn camera off' : 'Turn camera on';
+};
+</script>
+</body>
+</html>
