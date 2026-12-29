@@ -1,48 +1,43 @@
 # 🎬 WatchParty
 
-🌐 **Live Demo:** [WatchParty](https://watch-party-live.web.app)
+**Watch movies together, even when you're miles apart.**
 
-A web app to watch videos together with friends and enjoy a shared viewing experience.
+🌐 **[Launch WatchParty](https://watch-party-live.web.app)**
 
-## ✨ About
+WatchParty is a web app designed for friends to share a movie night remotely. Create a room, invite a friend with a room code, and use the built-in watching and communication tools to enjoy videos together.
 
-WatchParty is a web-based project designed to make watching videos together more enjoyable.
+## ✨ Features
 
-## 🌟 Features
+- Create a room and invite friends using a room code.
+- Watch YouTube videos together.
+- Use a countdown to coordinate playback.
+- Share video and camera views.
+- Chat and send emoji reactions.
+- Play a video from your computer or stream a local video file to a friend.
+- Colourful, easy-to-use interface.
 
-- Watch videos together with friends.
-- Shared viewing experience.
-- Simple and user-friendly interface.
-- Real-time synchronization (if supported by the app).
-- Firebase-powered web application.
-- 
-- ## 📸 Screenshots
+## 📸 Screenshots
 
-### WatchParty Homepage
-![WatchParty Homepage](Screenshot%202026-12-29%20at%201.10.14%20PM.png)
+### Homepage
+![WatchParty homepage](Screenshot%202026-12-29%20at%201.10.14%20PM.png)
 
-### Watch Together Interface
-![Watch Together Interface](Screenshot%202026-12-29%20at%201.10.22%20PM.png)
+### Watching together
+![WatchParty watching interface](Screenshot%202026-12-29%20at%201.10.22%20PM.png)
 
-### Additional Interface
-![WatchParty Interface](Screenshot%202026-12-29%20at%201.12.40%20PM.png)
-- 
-## 🚀 Project
+### More of the interface
+![WatchParty additional interface](Screenshot%202026-12-29%20at%201.12.40%20PM.png)
 
-- Project Name: WatchParty
-- Type: Web Application
-- Main File: `public/index.html`
-- Hosting Configuration: Firebase
+## 🚀 Try it
 
-## 🛠️ Getting Started
+Visit the **[WatchParty live demo](https://watch-party-live.web.app)** to try the app.
 
-1. Clone this repository.
-2. Open the project folder.
-3. Configure Firebase if required.
-4. Run or deploy the application.
+## 🛠️ Tech
+
+- HTML, CSS and JavaScript
+- Firebase Hosting
 
 ## 👨‍💻 Developer
 
 **Chanky Singh**
 
-GitHub: [@chankysing](https://github.com/chankysing)
+[GitHub: @chankysing](https://github.com/chankysing)
