@@ -1,5 +1,7 @@
 # 🎬 WatchParty
 
+🌐 **Live Demo:** [WatchParty](https://watch-party-live.web.app)
+
 A web app to watch videos together with friends and enjoy a shared viewing experience.
 
 ## ✨ About
