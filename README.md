@@ -8,6 +8,14 @@ A web app to watch videos together with friends and enjoy a shared viewing exper
 
 WatchParty is a web-based project designed to make watching videos together more enjoyable.
 
+## 🌟 Features
+
+- Watch videos together with friends.
+- Shared viewing experience.
+- Simple and user-friendly interface.
+- Real-time synchronization (if supported by the app).
+- Firebase-powered web application.
+- 
 ## 🚀 Project
 
 - Project Name: WatchParty
